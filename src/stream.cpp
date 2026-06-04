@@ -1933,10 +1933,14 @@ namespace stream {
         task_pool.cancel(force_kill);
       });
 
-      BOOST_LOG(debug) << "Waiting for video to end..."sv;
-      session.videoThread.join();
-      BOOST_LOG(debug) << "Waiting for audio to end..."sv;
-      session.audioThread.join();
+      if (session.videoThread.joinable()) {
+        BOOST_LOG(debug) << "Waiting for video to end..."sv;
+        session.videoThread.join();
+      }
+      if (session.audioThread.joinable()) {
+        BOOST_LOG(debug) << "Waiting for audio to end..."sv;
+        session.audioThread.join();
+      }
       BOOST_LOG(debug) << "Waiting for control to end..."sv;
       session.controlEnd.view();
       // Reset input on session stop to avoid stuck repeated keys
@@ -1982,17 +1986,21 @@ namespace stream {
         session.broadcast_ref->control_server._sessions->push_back(&session);
       }
 
-      auto addr = boost::asio::ip::make_address(addr_string);
-      session.video.peer.address(addr);
-      session.video.peer.port(0);
-
-      session.audio.peer.address(addr);
-      session.audio.peer.port(0);
-
       session.pingTimeout = std::chrono::steady_clock::now() + config::stream.ping_timeout;
 
-      session.audioThread = std::thread {audioThread, &session};
-      session.videoThread = std::thread {videoThread, &session};
+      if (session.config.inputOnly) {
+        BOOST_LOG(info) << "Input-only mode enabled; video and audio session threads will not be started"sv;
+      } else {
+        auto addr = boost::asio::ip::make_address(addr_string);
+        session.video.peer.address(addr);
+        session.video.peer.port(0);
+
+        session.audio.peer.address(addr);
+        session.audio.peer.port(0);
+
+        session.audioThread = std::thread {audioThread, &session};
+        session.videoThread = std::thread {videoThread, &session};
+      }
 
       session.state.store(state_e::RUNNING, std::memory_order_relaxed);
 

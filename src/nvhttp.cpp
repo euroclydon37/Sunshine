@@ -872,7 +872,7 @@ namespace nvhttp {
     host_audio = util::from_view(get_arg(args, "localAudioPlayMode"));
     auto launch_session = make_launch_session(host_audio, args);
 
-    if (rtsp_stream::session_count() == 0) {
+    if (!config::stream.input_only && rtsp_stream::session_count() == 0) {
       // The display should be restored in case something fails as there are no other sessions.
       revert_display_configuration = true;
 
@@ -980,7 +980,7 @@ namespace nvhttp {
     }
     const auto launch_session = make_launch_session(host_audio, args);
 
-    if (no_active_sessions) {
+    if (!config::stream.input_only && no_active_sessions) {
       // We want to prepare display only if there are no active sessions at
       // the moment. This should be done before probing encoders as it could
       // change the active displays.

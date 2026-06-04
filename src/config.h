@@ -186,6 +186,9 @@ namespace config {
 
     // Limit the packetsize to avoid fragmentation on a low MTU link
     int packetsize;
+
+    // Allow clients to send input without starting video or audio capture
+    bool input_only;
   };
 
   struct nvhttp_t {
