@@ -1814,6 +1814,31 @@ editing the `conf` file in a text editor. Use the examples as reference.
     </tr>
 </table>
 
+### input_only
+
+<table>
+    <tr>
+        <td>Description</td>
+        <td colspan="2">
+            Allow clients to connect and send input without starting video or audio capture.
+            RTSP setup, control messages, controller input, rumble, application launch, and
+            normal session teardown continue to use the standard Moonlight-compatible flow.
+        </td>
+    </tr>
+    <tr>
+        <td>Default</td>
+        <td colspan="2">@code{}
+            disabled
+            @endcode</td>
+    </tr>
+    <tr>
+        <td>Example</td>
+        <td colspan="2">@code{}
+            input_only = enabled
+            @endcode</td>
+    </tr>
+</table>
+
 ## Config Files
 
 ### file_apps
